@@ -61,5 +61,19 @@ services:
 
     restart: unless-stopped
 
+  phpmyadmin:
+    image: phpmyadmin:latest
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql          
+      PMA_USER: root
+      PMA_PASSWORD: root       
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "8081:80"              
+    depends_on:
+      - mysql                  
+    networks:
+      - default                
 volumes:
   mysql_data:
