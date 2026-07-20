@@ -22,10 +22,12 @@ class CreateTenant extends Command
         $centralDomain = config('tenancy.central_domains')[0];
 
         $plan = $this->option('plan') ? Plan::where('slug', $this->option('plan'))->first() : null;
+        $slug = Tenant::generateSlugFrom($name);
 
         $tenant = Tenant::create([
+            'id' => $slug,
             'name' => $name,
-            'slug' => Tenant::generateSlugFrom($name),
+            'slug' => $slug,
             'status' => 'active',
             'plan_id' => $plan?->id,
             'subscription_status' => 'trialing',

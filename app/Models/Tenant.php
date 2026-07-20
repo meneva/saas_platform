@@ -22,21 +22,6 @@ class Tenant extends BaseTenant implements TenantWithDatabase
 {
     use HasDatabase, HasDomains;
 
-    public static function getCustomColumns(): array
-    {
-        return [
-            'id',
-            'name',
-            'slug',
-            'status',
-            'plan_id',
-            'subscription_status',
-            'trial_ends_at',
-            'stripe_customer_id',
-            'stripe_subscription_id',
-        ];
-    }
-
     protected $casts = [
         'data' => 'array',
         'trial_ends_at' => 'datetime',
@@ -86,5 +71,22 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         }
 
         return $slug;
+    }
+
+    public static function getCustomColumns(): array
+    {
+        return [
+            'id',
+            'name',
+            'slug',
+            'status',
+            'plan_id',
+            'subscription_status',
+            'trial_ends_at',
+            'stripe_customer_id',
+            'stripe_subscription_id',
+            'db_username',
+            'db_password',
+        ];
     }
 }

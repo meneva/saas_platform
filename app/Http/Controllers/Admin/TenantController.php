@@ -54,10 +54,11 @@ class TenantController extends Controller
 
         $centralDomain = config('tenancy.central_domains')[0];
         $plan = $validated['plan_id'] ?? null ? Plan::find($validated['plan_id']) : null;
-
+        $slug = Tenant::generateSlugFrom($validated['name']);
         $tenant = Tenant::create([
+            'id' => $slug,
             'name' => $validated['name'],
-            'slug' => Tenant::generateSlugFrom($validated['name']),
+            'slug' => $slug,
             'status' => 'active',
             'plan_id' => $plan?->id,
             'subscription_status' => 'trialing',

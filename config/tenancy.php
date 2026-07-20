@@ -29,6 +29,7 @@ return [
         // cache prefix, filesystem root, and (if enabled) redis prefix to the
         // current tenant automatically for the duration of the request.
         Bootstrappers\DatabaseTenancyBootstrapper::class,
+        \App\Tenancy\Bootstrappers\TenantCredentialsBootstrapper::class,
         Bootstrappers\CacheTenancyBootstrapper::class,
         Bootstrappers\FilesystemTenancyBootstrapper::class,
         Bootstrappers\QueueTenancyBootstrapper::class,
@@ -50,7 +51,7 @@ return [
         // even while a tenant's connection is active.
         'central_connection' => 'central',
         'template_tenant_connection' => null,
-        'prefix' => 'tenant_',
+        'prefix' => 'u524370474_',
         'suffix' => '',
 
         'managers' => [
@@ -100,7 +101,7 @@ return [
      */
     'events' => [
         Events\TenantCreated::class => [
-            Jobs\CreateDatabase::class,
+            //Jobs\CreateDatabase::class, // skip it because shared hosting restricts Database creation via command
             Jobs\MigrateDatabase::class,
             Jobs\SeedDatabase::class,
         ],
