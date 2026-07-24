@@ -30,7 +30,7 @@ return [
         // current tenant automatically for the duration of the request.
         Bootstrappers\DatabaseTenancyBootstrapper::class,
         \App\Tenancy\Bootstrappers\TenantCredentialsBootstrapper::class,
-        Bootstrappers\CacheTenancyBootstrapper::class,
+        //Bootstrappers\CacheTenancyBootstrapper::class,
         Bootstrappers\FilesystemTenancyBootstrapper::class,
         Bootstrappers\QueueTenancyBootstrapper::class,
         // Bootstrappers\RedisTenancyBootstrapper::class, // needs phpredis, enabled in Dockerfile
