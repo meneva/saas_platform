@@ -9,34 +9,44 @@ use Stancl\Tenancy\Contracts\Tenant;
 use Illuminate\Support\Facades\Config;
 
 /**
- * Hostinger-style shared hosting gives each database its own dedicated
- * MySQL user — there's no shared "central" user with access to every
- * tenant's database. This bootstrapper swaps in that tenant's own
- * username/password (stored on the tenant row) right after
- * DatabaseTenancyBootstrapper has already swapped the database name.
- * Falls back to the central credentials if a tenant has none set yet.
+ * Something in the tenancy init pipeline creates its own "tenant" database
+ * connection (copying template config from the original default connection)
+ * and switches database.default to it — separately from whatever we do to
+ * "mysql". So this bootstrapper patches BOTH connection names defensively,
+ * then forces database.default back to "mysql" so every model is
+ * guaranteed to hit the one we've configured correctly, regardless of
+ * whatever else ran before this in the pipeline.
  */
 class TenantCredentialsBootstrapper implements TenancyBootstrapper
 {
-    private ?string $originalUsername = null;
-    private ?string $originalPassword = null;
+    private array $original = [];
 
     public function bootstrap(Tenant $tenant): void
     {
-        $this->originalUsername = Config::get('database.connections.mysql.username');
-        $this->originalPassword = Config::get('database.connections.mysql.password');
+        $this->original = [
+            'default' => Config::get('database.default'),
+            'mysql' => Config::get('database.connections.mysql'),
+        ];
 
-        if ($tenant->db_username) {
-            Config::set('database.connections.mysql.username', $tenant->db_username);
-            Config::set('database.connections.mysql.password', $tenant->db_password);
-            app('db')->purge('mysql');
+        $databaseName = $tenant->database()->getName();
+        $username = $tenant->db_username ?: Config::get('database.connections.mysql.username');
+        $password = $tenant->db_username ? $tenant->db_password : Config::get('database.connections.mysql.password');
+
+        foreach (['mysql', 'tenant'] as $connectionName) {
+            Config::set("database.connections.{$connectionName}.database", $databaseName);
+            Config::set("database.connections.{$connectionName}.username", $username);
+            Config::set("database.connections.{$connectionName}.password", $password);
+            app('db')->purge($connectionName);
         }
+
+        Config::set('database.default', 'mysql');
     }
 
     public function revert(): void
     {
-        Config::set('database.connections.mysql.username', $this->originalUsername);
-        Config::set('database.connections.mysql.password', $this->originalPassword);
+        Config::set('database.default', $this->original['default']);
+        Config::set('database.connections.mysql', $this->original['mysql']);
         app('db')->purge('mysql');
+        app('db')->purge('tenant');
     }
 }
